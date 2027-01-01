@@ -1,5 +1,7 @@
 # WP Vite
 
+![WP Vite — WordPress and Vite integration](assets/wp-vite.png)
+
 A lightweight integration between **WordPress** and **Vite** for
 developing modern WordPress themes with a fast development server and
 optimized production assets.
