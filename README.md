@@ -4,111 +4,51 @@ A lightweight integration between **WordPress** and **Vite** for
 developing modern WordPress themes with a fast development server and
 optimized production assets.
 
-The package provides:
+`abdulgidcoder/wp-vite` connects a WordPress theme to Vite. It provides
+a PHP asset loader and a Vite plugin with WordPress-friendly defaults.
 
--   Vite configuration defaults through the `wpHot()` plugin.
--   A configurable source alias.
--   Development-server integration with WordPress.
--   Production asset loading through the Vite manifest.
+## Features
+
+-   Vite development-server integration.
+-   Automatic Vite client loading in development.
+-   Production JavaScript loading through the Vite manifest.
 -   Automatic production CSS enqueueing.
--   Optional WordPress script dependencies and localized application
-    data.
+-   Configurable source entry, build directory, and development-server
+    settings.
+-   Configurable source alias.
+-   WordPress script dependencies.
+-   Optional application data localization with `wp_localize_script()`.
 
 ## Requirements
 
 -   PHP 8.0 or newer.
 -   WordPress.
+-   Composer.
 -   Node.js and npm.
--   Vite.
+-   Vite installed in your theme project.
 
-> Use a Vite version compatible with your installed Node.js version.
+> This Composer package does not install Vite or Node.js dependencies.
+> Install Vite separately in your theme.
 
 ## Installation
 
-Install the package with Composer from your project.
-
-If you are using a local Composer path repository, add the package
-repository to your theme or project `composer.json`. Adjust the path to
-match your directory structure:
-
-``` json
-{
-  "repositories": [
-    {
-      "type": "path",
-      "url": "../../packages/wp-vite"
-    }
-  ],
-  "require": {
-    "abdulgidcoder/wp-vite": "@dev"
-  }
-}
-```
-
-Then run:
+Install the package in your WordPress project:
 
 ``` bash
-composer update abdulgidcoder/wp-vite
+composer require abdulgidcoder/wp-vite
 ```
 
-If the package is available through a Composer repository, install it
-using the corresponding Composer package version.
+Install Vite in your theme project if it is not already installed:
 
-## Publishing on Packagist
-
-To make the package installable with `composer require abdulgidcoder/wp-vite`:
-
-1. Push the package to a public Git repository, such as GitHub.
-2. Confirm the repository contains `composer.json`, `README.md`, the PHP class, and the Vite plugin file.
-3. Add a valid `LICENSE` file and set the matching license identifier in `composer.json`.
-4. Create and push a version tag, for example:
-
-   ```bash
-   git tag -a v1.0.0 -m "Release 1.0.0"
-   git push origin v1.0.0
-   ```
-
-5. Sign in to [Packagist](https://packagist.org/), submit the repository URL, and follow the instructions to enable the GitHub webhook.
-6. Verify that Packagist detects the package and the `v1.0.0` release.
-
-For later releases, update the package, create a new version tag, and push it. The Packagist webhook can then update the package metadata automatically.
-
-### Example composer.json for the Package
-
-The package's root `composer.json` should include metadata and PSR-4 autoloading. Make sure the namespace and path match the actual location of `WpVite.php`:
-
-```json
-{
-  "name": "abdulgidcoder/wp-vite",
-  "description": "A lightweight Vite integration for WordPress themes.",
-  "type": "library",
-  "require": {
-    "php": "^8.0"
-  },
-  "autoload": {
-    "psr-4": {
-      "AbdulgidCoder\\WpVite\\": "src/"
-    }
-  }
-}
+``` bash
+npm install --save-dev vite
 ```
 
-Add the correct `license` and `authors` metadata before publishing. The example assumes `WpVite.php` is located at `src/WpVite.php`.
+## Quick Start
 
-### Recommended Release Checklist
+### 1. Load Composer autoload and initialize the PHP integration
 
-- [ ] The package name is `abdulgidcoder/wp-vite`.
-- [ ] The PHP namespace and Composer PSR-4 mapping match.
-- [ ] The package includes `vite/wp-hot.js`.
-- [ ] The README examples match the released code.
-- [ ] A license file is included and its identifier is correct.
-- [ ] A stable Git tag has been pushed.
-- [ ] Installation has been tested in a clean WordPress theme.
-
-## WordPress Setup
-
-Load Composer's autoloader and initialize the integration from your
-theme's `functions.php`:
+In your theme's `functions.php`:
 
 ``` php
 <?php
@@ -120,21 +60,91 @@ use AbdulgidCoder\WpVite\WpVite;
 WpVite::init();
 ```
 
-The default configuration expects the JavaScript entry file at:
+The autoloader path depends on where Composer is run. If your Composer
+`vendor` directory is outside the theme, require the autoloader from its
+actual location.
 
-``` text
-src/js/app.js
+The default PHP settings are:
+
+-   Development host: `localhost`
+-   Development port: `5173`
+-   JavaScript entry: `src/js/app.js`
+-   Production build directory: `dist`
+-   WordPress script handle: `vite-app`
+
+### 2. Configure Vite
+
+Create `vite.config.js` in your theme root:
+
+``` js
+import { defineConfig } from 'vite';
+import wpHot from './vendor/abdulgidcoder/wp-vite/vite/wp-hot.js';
+
+export default defineConfig({
+  plugins: [wpHot()],
+  server: {
+    port: 5173,
+    strictPort: true,
+  },
+});
 ```
 
-and the production build directory at:
+If your Composer vendor directory is located elsewhere, update the
+import path to match your project.
 
-``` text
-dist/
+### 3. Add npm scripts
+
+In your theme's `package.json`:
+
+``` json
+{
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build"
+  },
+  "devDependencies": {
+    "vite": "^6.0.0"
+  }
+}
 ```
 
-### Custom PHP Configuration
+Use a Vite version compatible with your Node.js version and project
+setup. If Vite is already installed, keep your existing dependency
+version.
 
-You can override the defaults:
+### 4. Create the entry file
+
+Create the default JavaScript entry:
+
+``` text
+src/
+└── js/
+    └── app.js
+```
+
+You can import your styles from the JavaScript entry, for example:
+
+``` js
+import '../scss/app.scss';
+```
+
+### 5. Run development or production
+
+Start the development server:
+
+``` bash
+npm run dev
+```
+
+Build production assets:
+
+``` bash
+npm run build
+```
+
+## PHP Configuration
+
+You can override the PHP defaults:
 
 ``` php
 WpVite::init([
@@ -148,23 +158,23 @@ WpVite::init([
 ]);
 ```
 
-Available PHP options:
+### PHP options
 
   ---------------------------------------------------------------------------
   Option                  Default                   Description
   ----------------------- ------------------------- -------------------------
-  `host`                  `localhost`               Vite development server
+  `host`                  `localhost`               Vite development-server
                                                     host.
 
-  `port`                  `5173`                    Vite development server
+  `port`                  `5173`                    Vite development-server
                                                     port.
 
-  `priority`              `100`                     Priority of the
+  `priority`              `100`                     Priority used for the
                                                     `wp_enqueue_scripts`
                                                     action.
 
-  `src`                   `src/js/app.js`           JavaScript entry file,
-                                                    relative to the theme.
+  `src`                   `src/js/app.js`           JavaScript entry file
+                                                    that WordPress loads.
 
   `dist`                  `dist`                    Production build
                                                     directory, relative to
@@ -181,13 +191,13 @@ Available PHP options:
                                                     `wp_localize_script()`.
 
   `localize_name`         `appData`                 JavaScript object name
-                                                    used for localized data.
+                                                    for localized data.
 
-  `localize_filter`       `wp_framework_app_data`   WordPress filter applied
-                                                    to localized data.
+  `localize_filter`       `wp_framework_app_data`   Filter applied to
+                                                    localized data.
   ---------------------------------------------------------------------------
 
-### Localized Application Data
+### Localize application data
 
 Pass data to the frontend using the `localize` option:
 
@@ -200,32 +210,64 @@ WpVite::init([
 ]);
 ```
 
-The data is exposed on the frontend through the `appData` object by
-default. You can change the object name with `localize_name` and filter
-the data with `localize_filter`.
-
-## Vite Setup
-
-Create or update `vite.config.js` in your theme root:
+The data is available in JavaScript through `appData` by default:
 
 ``` js
-import { defineConfig } from 'vite';
-import wpHot from './vendor/abdulgidcoder/wp-vite/vite/wp-hot.js';
-
-export default defineConfig({
-  plugins: [wpHot()],
-  server: {
-    port: 5173,
-    strictPort: true,
-  },
-});
+console.log(appData.ajaxUrl);
+console.log(appData.siteUrl);
 ```
 
-The plugin provides defaults for the build directory, manifest, source
-alias, and development server. You can still use normal Vite
-configuration options.
+Customize the object name and filter if needed:
 
-### Custom Vite Configuration
+``` php
+WpVite::init([
+    'localize' => [
+        'ajaxUrl' => admin_url('admin-ajax.php'),
+    ],
+    'localize_name' => 'themeData',
+    'localize_filter' => 'my_theme_vite_data',
+]);
+```
+
+## Vite Plugin Configuration
+
+The `wpHot()` plugin accepts the following options:
+
+  -----------------------------------------------------------------------
+  Option                  Default                 Description
+  ----------------------- ----------------------- -----------------------
+  `alias`                 `@`                     Source alias name. Set
+                                                  to `false` to disable
+                                                  the plugin alias.
+
+  `src`                   `src`                   Source directory used
+                                                  to resolve the alias
+                                                  and default entry.
+
+  `base`                  `./`                    Vite public base path.
+
+  `dist`                  `dist`                  Production output
+                                                  directory. Maps to
+                                                  Vite's `build.outDir`.
+
+  `manifest`              `true`                  Enables Vite manifest
+                                                  generation.
+
+  `input`                 Derived from `src`      Custom Rollup input.
+                                                  Default entry:
+                                                  `src/js/app.js`.
+
+  `cors`                  `true`                  Development-server CORS
+                                                  setting.
+
+  `server`                `{}`                    Additional Vite server
+                                                  options.
+
+  `build`                 `{}`                    Additional Vite build
+                                                  options.
+  -----------------------------------------------------------------------
+
+### Custom Vite configuration
 
 ``` js
 import { defineConfig } from 'vite';
@@ -246,56 +288,21 @@ export default defineConfig({
 });
 ```
 
-Keep the Vite `input` entry aligned with the PHP `src` entry so
-WordPress requests the same file that Vite builds.
-
-## Vite Plugin Options
-
-The `wpHot()` plugin accepts the following options:
-
-  -----------------------------------------------------------------------
-  Option                  Default                 Description
-  ----------------------- ----------------------- -----------------------
-  `alias`                 `@`                     Source alias name. Set
-                                                  to `false` to disable
-                                                  the plugin alias.
-
-  `src`                   `src`                   Source directory used
-                                                  to resolve the alias
-                                                  and default entry.
-
-  `base`                  `./`                    Vite public base path.
-
-  `dist`                  `dist`                  Production output
-                                                  directory. This maps to
-                                                  Vite's `build.outDir`.
-
-  `manifest`              `true`                  Enables Vite manifest
-                                                  generation.
-
-  `input`                 Derived from `src`      Custom Rollup input. By
-                                                  default, the entry is
-                                                  `src/js/app.js`.
-
-  `cors`                  `true`                  Development-server CORS
-                                                  setting.
-
-  `server`                `{}`                    Additional Vite server
-                                                  options.
-
-  `build`                 `{}`                    Additional Vite build
-                                                  options.
-  -----------------------------------------------------------------------
-
-### Source Alias
+### Source alias
 
 The plugin uses `@` as the default alias.
 
--   In development, the alias resolves to the theme source directory.
--   In production, the alias is configured as a root-relative source
-    path.
+``` js
+import Header from '@/js/components/Header.js';
+```
 
-You can change the alias name or disable it:
+The alias is resolved differently depending on the Vite command:
+
+-   During development, it resolves from the theme source directory.
+-   During production builds, the plugin configures it as a
+    root-relative path.
+
+Change the alias name or source directory:
 
 ``` js
 wpHot({
@@ -304,7 +311,7 @@ wpHot({
 });
 ```
 
-Disable the plugin alias:
+Disable the plugin-provided alias:
 
 ``` js
 wpHot({
@@ -312,9 +319,9 @@ wpHot({
 });
 ```
 
-### Custom Entry
+### Multiple entry points
 
-By default, the plugin creates this input:
+By default, the plugin creates this Rollup input:
 
 ``` js
 {
@@ -322,7 +329,7 @@ By default, the plugin creates this input:
 }
 ```
 
-You can provide a custom input. For example:
+You can provide multiple entries:
 
 ``` js
 wpHot({
@@ -334,58 +341,89 @@ wpHot({
 });
 ```
 
-When using a custom entry, configure the PHP `src` option to the entry
-WordPress should enqueue.
+The PHP integration loads one configured entry through its `src` option.
+Set PHP `src` to the entry that WordPress should enqueue.
 
-## Development
+## Development Mode
 
-Start the Vite development server:
+The PHP integration detects the development server when both conditions
+are true:
 
-``` bash
-npm run dev
-```
+1.  `WP_DEBUG` is enabled.
+2.  A connection to the configured Vite host and port succeeds.
 
-Make sure the server port matches the PHP configuration. The default
-port is `5173`.
+In development mode, the integration:
 
-When `WP_DEBUG` is enabled and the configured Vite server is reachable,
-the PHP integration:
-
-1.  Enqueues the Vite client.
-2.  Enqueues the configured JavaScript entry from the development
-    server.
-3.  Adds the development console message:
+-   Enqueues the Vite client from `/@vite/client`.
+-   Loads the configured JavaScript entry from the Vite server.
+-   Adds this message to the browser console:
 
 ``` text
 ⚡WP Vite is Running
 ```
 
-The development-server detection is based on `WP_DEBUG` and a connection
-check to the configured host and port.
+Make sure the Vite server port in `vite.config.js` matches the PHP
+`port` option.
 
-## Production
+## Production Build
 
-Build the frontend assets:
+Run:
 
 ``` bash
 npm run build
 ```
 
-The Vite plugin uses `dist` as the default output directory and enables
-manifest generation.
+By default, the Vite plugin writes the build to `dist` and generates a
+manifest.
 
-In production, the PHP integration:
+The PHP integration expects the manifest at:
 
--   Reads `dist/.vite/manifest.json`.
--   Resolves the JavaScript entry from the manifest.
+``` text
+dist/.vite/manifest.json
+```
+
+In production, it:
+
+-   Finds the configured JavaScript entry in the manifest.
+-   Enqueues the generated JavaScript file.
 -   Enqueues CSS files listed for that entry.
--   Uses the generated asset filename as the script version.
+-   Uses the generated JavaScript filename as the script version.
 
-Ensure the Vite build output directory and the PHP `dist` option match.
+If you customize the output directory in Vite, set the PHP `dist` option
+to the same directory.
+
+## Configuration Reference: PHP `src` vs. Vite `src`
+
+These two options have different meanings:
+
+-   **PHP `src`** is the JavaScript entry file WordPress should load,
+    such as `src/js/app.js`.
+-   **Vite `src`** is the source directory used by the Vite plugin, such
+    as `src`.
+-   **Vite `input`** is the Rollup entry or entries used for the
+    production build.
+-   **PHP `dist` and Vite `dist`** must point to the same production
+    output directory.
+
+For a custom source directory such as `assets`, keep the settings
+aligned:
+
+``` php
+WpVite::init([
+    'src' => 'assets/js/app.js',
+    'dist' => 'dist',
+]);
+```
+
+``` js
+wpHot({
+  src: 'assets',
+  input: 'assets/js/app.js',
+  dist: 'dist',
+});
+```
 
 ## Suggested Theme Structure
-
-A basic theme structure can look like this:
 
 ``` text
 your-theme/
@@ -407,25 +445,24 @@ your-theme/
                 └── wp-hot.js
 ```
 
-The exact structure may differ depending on your theme and Composer
-setup.
+Your actual structure may differ depending on where Composer is
+installed and how your theme is organized.
 
-## Important Configuration Notes
+## Vite Native Config Loader Note
 
--   **PHP `src`** is the entry file WordPress enqueues, for example
-    `src/js/app.js`.
--   **Vite `src`** is the source directory used by the Vite plugin, for
-    example `src`.
--   **Vite `input`** is the build entry or entries. Keep it aligned with
-    the PHP entry.
--   **`dist`** must refer to the same production output directory in the
-    Vite and PHP configurations.
--   The PHP development integration is active only when `WP_DEBUG` is
-    enabled and the Vite server is reachable.
--   The PHP integration expects the manifest at
-    `dist/.vite/manifest.json`.
+The package's current Vite plugin entry file uses ESM syntax in
+`vite/wp-hot.js`. If Vite reports that the file is being loaded as
+CommonJS while using `configLoader: 'native'`, rename the plugin file to
+`wp-hot.mjs` in the package and update the import path accordingly:
+
+``` js
+import wpHot from './vendor/abdulgidcoder/wp-vite/vite/wp-hot.mjs';
+```
+
+The published package file must also be renamed and released for this
+import to work. Do not change only the README import while the package
+still contains `wp-hot.js`.
 
 ## License
 
-Add the license that applies to your package before publishing or
-distributing it.
+This package is licensed under the [MIT License](LICENSE).
