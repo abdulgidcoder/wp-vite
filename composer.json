@@ -1,0 +1,32 @@
+{
+  "name": "abdulgidcoder/wp-vite",
+  "description": "A lightweight Vite integration for WordPress themes.",
+  "type": "library",
+  "require": {
+    "php": "^8.0"
+  },
+  "autoload": {
+    "psr-4": {
+      "AbdulgidCoder\\WpVite\\": "src/"
+    }
+  },
+  "license": "MIT",
+  "authors": [
+    {
+      "name": "Ahmed Abdulgid",
+      "email": "abdulgidcoder@gmail.com",
+      "homepage": "https://www.linkedin.com/in/abdulgid/",
+      "role": "Developer"
+    }
+  ],
+  "keywords": [
+    "wordpress",
+    "vite",
+    "wordpress-theme",
+    "frontend",
+    "assets"
+  ],
+  "support": {
+    "issues": "https://github.com/abdulgidcoder/wp-vite/issues"
+  }
+}

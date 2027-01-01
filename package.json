@@ -1,0 +1,35 @@
+{
+  "name": "wp-vite",
+  "version": "1.0.0",
+  "description": "A lightweight integration between **WordPress** and **Vite** for developing modern WordPress themes with a fast development server and optimized production assets.",
+  "type": "commonjs",
+  "main": "index.js",
+  "keywords": [
+    "vite",
+    "plugin",
+    "hot-reload",
+    "wordpress",
+    "theme",
+    "development",
+    "production",
+    "assets",
+    "modern",
+    "frontend",
+    "javascript"
+  ],
+  "author": "Ahmed Abdulgid",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/abdulgidcoder/wp-vite.git"
+  },
+  "peerDependencies": {
+    "vite": ">=4.0.0"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
+}
